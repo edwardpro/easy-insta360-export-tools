@@ -19,9 +19,10 @@ $env:PATH = "$QtDir\bin;$env:PATH"
 Write-Host "==> Qt: $QtDir"
 
 $build = "build-win"
-cmake -S . -B $build -G Ninja -DCMAKE_BUILD_TYPE=$BuildType -DCMAKE_PREFIX_PATH="$QtDir"
+# NMake single-config avoids Ninja single/multi-config rule mismatch on runners
+cmake -S . -B $build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=$BuildType -DCMAKE_PREFIX_PATH="$QtDir"
 if ($LASTEXITCODE -ne 0) { throw "cmake configure failed" }
-cmake --build $build --config $BuildType
+cmake --build $build
 if ($LASTEXITCODE -ne 0) { throw "cmake build failed" }
 
 $exe = Join-Path $build "xInstaEasyExport.exe"
