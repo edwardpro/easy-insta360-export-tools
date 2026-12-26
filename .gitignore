@@ -1,0 +1,15 @@
+build/
+.cache/
+*.user
+.DS_Store
+
+# packaging intermediates & large deliverables (regenerable via scripts)
+*.dmg
+*.iconset/
+*.qm
+
+# OS / editor
+Thumbs.db
+*.swp
+__pycache__/
+*.pyc
