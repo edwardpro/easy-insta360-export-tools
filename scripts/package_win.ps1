@@ -19,7 +19,7 @@ $env:PATH = "$QtDir\bin;$env:PATH"
 Write-Host "==> Qt: $QtDir"
 
 $build = "build-win"
-cmake -S . -B $build -G Ninja -DCMAKE_BUILD_TYPE=$BuildType -DCMAKE_PREFIX_PATH="$QtDir"
+cmake -S . -B $build -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="$QtDir"
 if ($LASTEXITCODE -ne 0) { throw "cmake configure failed" }
 cmake --build $build --config $BuildType
 if ($LASTEXITCODE -ne 0) { throw "cmake build failed" }
