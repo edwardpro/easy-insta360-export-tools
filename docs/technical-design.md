@@ -120,7 +120,7 @@
 - NFR1 存储：预览阶段零额外视频落地；仅缓存缩略图与元数据（目标 <100MB/卡）。
 - NFR2 性能：1000 个文件的卡扫描+归组 <10s（ffprobe 并发、结果缓存）；预览起播 <1s；8x 倍速 LRV 播放不卡顿（目标，需实测）。
 - NFR3 只读安全：对 SD 卡只读，任何写操作仅发生在用户指定导出目录。
-- NFR4 许可：Qt LGPL（动态链接）；FFmpeg 发行版采用 LGPL 构建（不链 libx264/libx265，GPL 编码器用系统硬件编码器替代，或整体接受 GPL——发布前决策）。
+- NFR4 许可：**GPL-3.0-or-later**（已定）。Qt LGPL 动态链接、随包 FFmpeg GPL 构建均与 GPL 兼容。
 - NFR5 i18n：**英语 / 法语 / 简体中文 / 日语 / 繁体中文**五种（Qt Linguist）；默认跟随系统语言，不支持则回退英语；可手动覆盖并持久化（§9.6）。
 - NFR6 崩溃恢复：导出任务中断可续做（重新发起，不产生半成品损坏文件——写临时文件成功后改名）。
 - NFR7 主题：浅色 / 深色 / 跟随系统三档，默认跟随系统，运行时可切换（§9.5）。
@@ -457,7 +457,7 @@ gap 阈值、缓存限额、快捷键一览、主题、语言、≥4x 静音开�
 - **StorageProvider 抽象**：桌面实现 = QStorageInfo + 文件路径；iOS 实现 = 文档选择器/外部存储访问（Files app，Lightning/USB-C 读卡器）；Android 实现 = SAF（USB OTG）。core 层只依赖 `IVolume { listFiles, openStream, id }` 接口。
 - **播放**：Qt Multimedia FFmpeg 后端在 iOS/Android 同样可用（Qt 6.5+），QML UI 直接复用；硬解后端差异由 Qt 屏蔽。
 - **导出**：移动端 Phase 2 先只支持无损 copy 导出（ffmpeg 移动端构建体积/功耗可控），重编码/硬件编码后续评估；MediaSDK 无移动端 → 360 拼接导出仅桌面。
-- **分发**：桌面 mac (dmg, 公证) / win (MSI, 签名) / linux (AppImage)；FFmpeg LGPL 二进制随包；移动端应用商店对 GPL 组件敏感 → 进一步支持 NFR4 选 LGPL 路线。
+- **分发**：桌面 mac (dmg, 公证) / win (MSI, 签名) / linux (AppImage)；FFmpeg GPL 二进制随包；应用 GPL-3.0-or-later，与 GPL FFmpeg / LGPL Qt 兼容。
 
 ## 11. 风险与对策
 
@@ -470,7 +470,7 @@ gap 阈值、缓存限额、快捷键一览、主题、语言、≥4x 静音开�
 | mvhd creation_time 语义随固件不同（可能是录制开始而非本段开始） | gap 兜底规则误判 | 权威归组用卡级索引/trailer identify（已真卡验证）；gap 仅最后兜底且允许手动拆并组 |
 | INSV 无法拼接（无 SDK/Linux） | 产品预期 | UI 明示 + "导出原始分片保 trailer"路径；Phase 3 MediaSDK 可选插件 |
 | X2/X3 段间 0~30s 真实缺口 | 用户以为丢内容 | 时间轴黄色缺口标记 + 文案说明是录制时即缺失 |
-| FFmpeg/Qt 许可 | 分发 | LGPL 构建 + 硬件编码器；发布前法务确认 |
+| FFmpeg/Qt 许可 | 分发 | 已定 GPL-3.0-or-later，与 GPL FFmpeg / LGPL Qt 兼容 |
 | 其他机型素材未覆盖（X 系列双文件/长分片/段间缺口） | 归组泛化 | 已有 Ace 真卡；用 ffmpeg testsrc 合成各形态样本做单元/集成测试，遇到新机型回归 |
 
 ## 12. 里程碑

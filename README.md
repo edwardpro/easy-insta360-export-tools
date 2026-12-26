@@ -135,8 +135,8 @@ docs/          technical-design.md 技术方案 + screenshots/
 ## ⚠️ 已知限制 / Known limitations
 - X 系列 360 素材（INSV）未经 MediaSDK 拼接，导出为双鱼眼原始画面；如需拼接/防抖请用 Insta360 Studio（MediaSDK 集成为可选后续阶段）。
   X-series 360 INSV exports as raw dual-fisheye without MediaSDK stitching; use Insta360 Studio for stitched/stabilized output (MediaSDK integration is an optional later phase).
-- 随包 FFmpeg 为 Homebrew GPL 构建，正式对外分发前需完成许可决策。
-  The bundled FFmpeg is a GPL Homebrew build; a licensing decision is required before public distribution.
+- 本项目采用 **GPL-3.0-or-later**，与随包 GPL 构建的 FFmpeg 及 LGPL 的 Qt 兼容。
+  This project is **GPL-3.0-or-later**, compatible with the bundled GPL FFmpeg build and LGPL Qt.
 - 删除为永久删除（不进废纸篓），确认框已明确提示。
   Deletion is permanent (no Trash); the confirmation dialog states this explicitly.
 - 当前仅 arm64；Intel/通用二进制需另行构建。
@@ -145,4 +145,7 @@ docs/          technical-design.md 技术方案 + screenshots/
 ---
 
 ## 📄 许可 / License
-待定（应用代码许可未定；随包 FFmpeg 为 GPL）。/ TBD (app code license undecided; bundled FFmpeg is GPL).
+**GNU GPL-3.0-or-later** — 见 [LICENSE](LICENSE)。
+**GNU GPL-3.0-or-later** — see [LICENSE](LICENSE).
+
+SPDX-License-Identifier: GPL-3.0-or-later
