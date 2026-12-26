@@ -55,11 +55,20 @@ QList<MediaFile> Scanner::scanDir(const QString &root, int maxDepth) {
 }
 
 static QString findTool(const QString &name) {
-    QStringList extra = { QCoreApplication::applicationDirPath(),
+    const QString appDir = QCoreApplication::applicationDirPath();
+    QStringList extra = { appDir,
+                          appDir + QStringLiteral("/../bin"),   // Linux AppImage usr/bin
                           QStringLiteral("/opt/homebrew/bin"),
-                          QStringLiteral("/usr/local/bin") };
+                          QStringLiteral("/usr/local/bin"),
+                          QStringLiteral("/usr/bin") };
+#ifdef Q_OS_WIN
+    const QString exe = name + QStringLiteral(".exe");
+    QString p = QStandardPaths::findExecutable(exe, extra);
+    if (p.isEmpty()) p = QStandardPaths::findExecutable(exe);
+#else
     QString p = QStandardPaths::findExecutable(name, extra);
     if (p.isEmpty()) p = QStandardPaths::findExecutable(name);
+#endif
     return p;
 }
 

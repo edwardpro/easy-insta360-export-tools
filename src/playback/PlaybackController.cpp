@@ -12,6 +12,11 @@ QUrl PlaybackController::playableUrl(const QString &path) {
     if (suffix == QLatin1String("mp4") || suffix == QLatin1String("mov")
         || suffix == QLatin1String("m4v"))
         return QUrl::fromLocalFile(path);
+#ifndef Q_OS_MACOS
+    // Windows/Linux use the FFmpeg media backend which reads .lrv/.insv by content;
+    // no symlink workaround (and Windows symlinks need privileges) is required.
+    return QUrl::fromLocalFile(path);
+#else
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::TempLocation)
                       + QStringLiteral("/xinsta-play");
     QDir().mkpath(dir);
@@ -24,6 +29,7 @@ QUrl PlaybackController::playableUrl(const QString &path) {
     }
     QFile::link(path, link);
     return QUrl::fromLocalFile(link);
+#endif
 }
 
 PlaybackController::PlaybackController(QObject *parent) : QObject(parent) {

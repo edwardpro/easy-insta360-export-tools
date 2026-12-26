@@ -94,6 +94,22 @@ if(APPLE)
         MACOSX_BUNDLE_ICON_FILE "AppIcon.icns"
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/packaging/Info.plist.in"
     )
+elseif(WIN32)
+    target_sources(xInstaEasyExport PRIVATE packaging/appicon.rc)
+    set_target_properties(xInstaEasyExport PROPERTIES WIN32_EXECUTABLE TRUE)
+endif()
+
+# Linux / generic install rules (used by AppImage & distro packaging)
+include(GNUInstallDirs)
+install(TARGETS xInstaEasyExport
+        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+        BUNDLE DESTINATION .)
+if(UNIX AND NOT APPLE)
+    install(FILES packaging/xInstaEasyExport.desktop
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES packaging/AppIcon.png
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/512x512/apps
+            RENAME xInstaEasyExport.png)
 endif()
 
 # ---- unit tests (core only, no GUI) ----

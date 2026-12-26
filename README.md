@@ -93,12 +93,18 @@ INSTA_CARD=/Volumes/<卡名> ./build/tst_qml_flow  # QML 全流程（导出+删�
 
 ### 打包 / Packaging
 ```bash
-./scripts/package_mac.sh           # 产出 .app + .dmg / produces .app + .dmg
+./scripts/package_mac.sh           # macOS: .app + .dmg / macOS: .app + .dmg
+pwsh -File scripts/package_win.ps1 -QtDir C:\Qt\6.8.3\msvc2022_64   # Windows: zip (+NSIS exe)
+./scripts/package_linux.sh         # Linux: AppImage (tar.gz fallback)
 ```
-- `macdeployqt` 之后运行 `scripts/fix_frameworks.py`：Homebrew Qt 的子模块框架是相对符号链接，macdeployqt 会静默漏拷，脚本递归补全依赖并修复 install name。
-  After `macdeployqt`, `scripts/fix_frameworks.py` repairs Homebrew's symlinked Qt frameworks (macdeployqt silently skips them) and internalizes all dylib dependencies.
-- 逐组件 ad-hoc 签名 + `codesign --verify --deep --strict` 校验；DMG 卷图标为 `packaging/InstallerIcon.icns`。
-  Per-component ad-hoc signing + strict verification; DMG volume icon is `packaging/InstallerIcon.icns`.
+- **macOS**：`macdeployqt` 后运行 `scripts/fix_frameworks.py` 修复 Homebrew 符号链接框架并内部化依赖；逐组件 ad-hoc 签名 + 严格校验；DMG 卷图标 `packaging/InstallerIcon.icns`。
+  **macOS**: after `macdeployqt`, `fix_frameworks.py` repairs Homebrew's symlinked frameworks and internalizes deps; per-component ad-hoc signing + strict verify; DMG volume icon `InstallerIcon.icns`.
+- **Windows**：`windeployqt` 部署 Qt/QML，bundling `ffmpeg.exe/ffprobe.exe`，产出便携 zip；装有 NSIS 时另出安装 exe（`packaging/installer.nsi`）。应用图标 `packaging/AppIcon.ico`。
+  **Windows**: `windeployqt` deploys Qt/QML, bundles `ffmpeg.exe/ffprobe.exe`, produces a portable zip; with NSIS also a setup exe. App icon `AppIcon.ico`.
+- **Linux**：组装 AppDir（二进制 + ffmpeg + desktop + 图标），有 `linuxdeployqt`/`linuxdeploy` 时出 AppImage，否则回退便携 tar.gz。图标 `packaging/AppIcon.png` + desktop 入口。
+  **Linux**: stages an AppDir (binary + ffmpeg + desktop + icon); produces an AppImage when `linuxdeployqt`/`linuxdeploy` is present, else a portable tar.gz.
+- **CI**：`.github/workflows/build.yml` 在三平台原生 runner 上构建并打包，推送 main/标签时上传产物，打 `v*` 标签时附加到 Release。
+  **CI**: `.github/workflows/build.yml` builds & packages on native runners for all three platforms; uploads artifacts on push to main/tags and attaches them to `v*` releases.
 
 ### 图标与翻译 / Icons & i18n
 ```bash

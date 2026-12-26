@@ -1,5 +1,6 @@
 #include "VolumeWatcher.h"
 #include <QStorageInfo>
+#include <QDir>
 
 namespace core {
 
@@ -18,11 +19,16 @@ void VolumeWatcher::poll() {
         if (!v.isValid() || !v.isReady()) continue;
         if (v.isReadOnly() && !v.isRoot()) continue;
         const QString root = v.rootPath();
-        // skip system/internal volumes on macOS & Linux
-        if (root == QLatin1String("/") || root.startsWith(QLatin1String("/System"))
-            || root.startsWith(QLatin1String("/private/var"))) continue;
+        // Candidate removable volumes per platform; the cheap Insta360 pre-check
+        // in LibraryController filters out unrelated drives before any deep scan.
 #ifdef Q_OS_MACOS
         if (!root.startsWith(QLatin1String("/Volumes/"))) continue;
+#elif defined(Q_OS_WIN)
+        if (root == QDir::rootPath()) continue;   // skip the system drive
+#else
+        if (!(root.startsWith(QLatin1String("/media/"))
+              || root.startsWith(QLatin1String("/mnt/"))
+              || root.startsWith(QLatin1String("/run/media/")))) continue;
 #endif
         current.insert(root);
     }

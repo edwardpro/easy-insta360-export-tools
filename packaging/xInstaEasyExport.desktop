@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=xInstaEasyExport
+GenericName=Insta360 Clip Export
+Comment=Quick preview and clip export for Insta360 footage
+Comment[zh_CN]=Insta360 素材快速预览与选段导出
+Exec=xInstaEasyExport
+Icon=xInstaEasyExport
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=insta360;video;export;preview;
+StartupWMClass=xInstaEasyExport
