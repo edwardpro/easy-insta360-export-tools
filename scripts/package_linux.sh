@@ -39,26 +39,20 @@ done
 
 mkdir -p dist
 if command -v linuxdeployqt >/dev/null 2>&1; then
-    echo "==> linuxdeployqt (AppImage)"
+    echo "==> linuxdeployqt (populate AppDir with Qt libs/plugins/qml)"
     linuxdeployqt "$APPDIR/usr/share/applications/xInstaEasyExport.desktop" \
-        -qmldir=src/ui -bundle-non-qt-libs -appimage \
+        -qmldir=src/ui -bundle-non-qt-libs \
         -executable="$APPDIR/usr/bin/ffmpeg" -executable="$APPDIR/usr/bin/ffprobe" || true
-    # linuxdeployqt writes the AppImage next to the .desktop or cwd; collect it
-    found=$(find . -maxdepth 2 -name "*.AppImage" -newer "$BIN" | head -1)
-    if [[ -n "$found" ]]; then mv "$found" dist/xInstaEasyExport-linux-x86_64.AppImage; fi
-elif command -v linuxdeploy >/dev/null 2>&1; then
-    echo "==> linuxdeploy (AppImage)"
-    linuxdeploy --appdir "$APPDIR" --plugin qt --output appimage \
-        -d "$APPDIR/usr/share/applications/xInstaEasyExport.desktop" \
-        -i "$APPDIR/usr/share/icons/hicolor/512x512/apps/xInstaEasyExport.png" || true
-    found=$(find . -maxdepth 2 -name "*.AppImage" -newer "$BIN" | head -1)
-    if [[ -n "$found" ]]; then mv "$found" dist/xInstaEasyExport-linux-x86_64.AppImage; fi
+fi
+if command -v appimagetool >/dev/null 2>&1; then
+    echo "==> appimagetool (AppImage)"
+    appimagetool "$APPDIR" dist/xInstaEasyExport-linux-x86_64.AppImage || true
 fi
 
 if [[ -f dist/xInstaEasyExport-linux-x86_64.AppImage ]]; then
     echo "==> artifact: dist/xInstaEasyExport-linux-x86_64.AppImage"
 else
-    echo "==> no AppImage tool; falling back to portable tar.gz"
+    echo "==> portable tar.gz (AppDir; self-contained if linuxdeployqt populated Qt libs)"
     tar -czf dist/xInstaEasyExport-linux-x86_64.tar.gz -C "$APPDIR" .
-    echo "==> artifact: dist/xInstaEasyExport-linux-x86_64.tar.gz (run usr/bin/xInstaEasyExport; needs system Qt6)"
+    echo "==> artifact: dist/xInstaEasyExport-linux-x86_64.tar.gz (run AppRun or usr/bin/xInstaEasyExport)"
 fi
