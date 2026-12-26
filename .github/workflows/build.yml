@@ -37,7 +37,11 @@ jobs:
 
       - name: Install tools (Windows)
         if: matrix.artifact == 'windows'
-        run: choco install ffmpeg -y --no-progress
+        run: choco install ninja ffmpeg -y --no-progress
+
+      - name: Setup MSVC environment (Windows)
+        if: matrix.artifact == 'windows'
+        uses: ilammy/msvc-dev-cmd@v1
 
       - name: Install tools (Linux)
         if: matrix.artifact == 'linux'
