@@ -3,7 +3,8 @@
 set -e
 cd "$(dirname "$0")/.."
 
-QT_PREFIX="${QT_PREFIX:-/opt/homebrew/opt/qt}"
+# Works on both Apple Silicon (/opt/homebrew) and Intel (/usr/local) Homebrew.
+QT_PREFIX="${QT_PREFIX:-$(brew --prefix qt 2>/dev/null || echo /opt/homebrew/opt/qt)}"
 APP=build/xInstaEasyExport.app
 
 ./scripts/build.sh
@@ -18,7 +19,7 @@ echo "==> complete/repair framework deployment (Homebrew symlink workaround)"
 python3 scripts/fix_frameworks.py "$APP"
 
 echo "==> bundle ffmpeg/ffprobe + their dylibs"
-cp /opt/homebrew/bin/ffmpeg /opt/homebrew/bin/ffprobe "$APP/Contents/MacOS/"
+cp "$(command -v ffmpeg)" "$(command -v ffprobe)" "$APP/Contents/MacOS/"
 dylibbundler -od -b \
     -x "$APP/Contents/MacOS/ffmpeg" \
     -x "$APP/Contents/MacOS/ffprobe" \

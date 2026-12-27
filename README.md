@@ -103,8 +103,8 @@ pwsh -File scripts/package_win.ps1 -QtDir C:\Qt\6.8.3\msvc2022_64   # Windows: z
   **Windows**: `windeployqt` deploys Qt/QML, bundles `ffmpeg.exe/ffprobe.exe`, produces a portable zip; with NSIS also a setup exe. App icon `AppIcon.ico`.
 - **Linux**：组装 AppDir（二进制 + ffmpeg + desktop + 图标），有 `linuxdeployqt`/`linuxdeploy` 时出 AppImage，否则回退便携 tar.gz。图标 `packaging/AppIcon.png` + desktop 入口。
   **Linux**: stages an AppDir (binary + ffmpeg + desktop + icon); produces an AppImage when `linuxdeployqt`/`linuxdeploy` is present, else a portable tar.gz.
-- **CI**：`.github/workflows/build.yml` 在 Windows / Linux 原生 runner 上构建打包并上传产物，打 `v*` 标签时附加到 Release；macOS 因该账户无 CI mac runner，改用本地 `scripts/package_mac.sh`（已验证）。
-  **CI**: `.github/workflows/build.yml` builds & packages on native Windows/Linux runners, uploads artifacts, attaches them to `v*` releases; macOS uses local `scripts/package_mac.sh` (no CI mac runners on this account).
+- **CI**：`.github/workflows/build.yml` 在三平台原生 runner（macOS/Windows/Linux）上构建打包并上传产物，打 `v*` 标签时附加到 Release；同 ref 的旧运行自动取消以节省配额。
+  **CI**: `.github/workflows/build.yml` builds & packages on native macOS/Windows/Linux runners, uploads artifacts, attaches them to `v*` releases; superseded runs on the same ref are auto-cancelled to conserve quota.
 
 ### 图标与翻译 / Icons & i18n
 ```bash

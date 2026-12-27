@@ -13,11 +13,20 @@ import shutil
 import subprocess
 import sys
 
+
+def _brew_prefix(formula=None):
+    try:
+        cmd = ["brew", "--prefix"] + ([formula] if formula else [])
+        return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+    except Exception:
+        return "/opt/homebrew"
+
+
 APP = sys.argv[1] if len(sys.argv) > 1 else "build/xInstaEasyExport.app"
 CONTENTS = os.path.join(APP, "Contents")
 FW = os.path.join(CONTENTS, "Frameworks")
-QT_LIB = os.path.realpath("/opt/homebrew/opt/qt/lib")
-BREW_LIB = "/opt/homebrew/lib"
+QT_LIB = os.path.realpath(os.path.join(_brew_prefix("qt"), "lib"))
+BREW_LIB = os.path.join(_brew_prefix(), "lib")
 PREFIX = "@executable_path/../Frameworks/"
 MACHO_MAGICS = {b"\xcf\xfa\xed\xfe", b"\xce\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca"}
 unresolved = []

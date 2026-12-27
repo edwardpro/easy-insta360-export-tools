@@ -6,12 +6,19 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+# Cancel superseded runs on the same ref to conserve runner minutes/quota.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   package:
     strategy:
       fail-fast: false
       matrix:
         include:
+          - os: macos-13
+            artifact: macos
           - os: windows-latest
             artifact: windows
           - os: ubuntu-22.04
@@ -21,8 +28,10 @@ jobs:
       - uses: actions/checkout@v4
 
       # ---- Qt + toolchain per platform ----
-      # macOS is packaged locally via scripts/package_mac.sh (CI macOS runners
-      # are unavailable on this account); CI covers Windows + Linux.
+      - name: Install Qt & tools (macOS)
+        if: matrix.artifact == 'macos'
+        run: brew install qt ninja ffmpeg dylibbundler
+
       - name: Install Qt (Windows / Linux)
         if: matrix.artifact != 'macos'
         uses: jurplel/install-qt-action@v4
@@ -53,6 +62,10 @@ jobs:
           sudo mv appimagetool /usr/local/bin/
 
       # ---- build + package ----
+      - name: Package (macOS)
+        if: matrix.artifact == 'macos'
+        run: ./scripts/package_mac.sh
+
       - name: Package (Windows)
         if: matrix.artifact == 'windows'
         shell: pwsh
