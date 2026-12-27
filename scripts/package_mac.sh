@@ -47,6 +47,8 @@ command -v SetFile >/dev/null && SetFile -a C "$STAGE" || true
 hdiutil create -volname "xInstaEasyExport" -srcfolder "$STAGE" -ov -format UDZO \
     build/xInstaEasyExport.dmg >/dev/null
 rm -rf "$STAGE"
+mkdir -p dist
+cp build/xInstaEasyExport.dmg dist/xInstaEasyExport-macos.dmg
 
 echo
 echo "Done:"
